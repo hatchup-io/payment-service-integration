@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    # Self-hosted: GitHub stopped starting jobs on its hosted runners for
+    # hatchup-io. Never run a fork's pull request on our own runner: that is
+    # arbitrary code on our machine.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: self-hosted
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          # Not the shared ~/.cache/uv: the post-step prunes it while the
+          # other runners on the host are still reading it.
+          cache-local-path: ${{ runner.temp }}/uv-cache
+
+      - name: Install just
+        uses: extractions/setup-just@v4
+
+      - name: Sync dependencies
+        run: uv sync --frozen --python ${{ matrix.python }}
+
+      - name: Lint, typecheck, test
+        run: just ci
+
+      - name: Build sdist + wheel
+        run: just build
