@@ -29,6 +29,9 @@ pre-commit:
 # Format, lint-fix, and verify
 all: fmt lint-fix check typecheck
 
+# What CI runs: verify only, never rewrite files
+ci: check typecheck test
+
 # --- Tests ---
 # Run pytest (skips `live` integration tests by default)
 test *ARGS:
