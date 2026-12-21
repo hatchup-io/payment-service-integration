@@ -20,7 +20,7 @@ permissions: {}
 
 jobs:
   build:
-    runs-on: [hatchup-build]
+    runs-on: [hatchup-public]
     permissions:
       contents: read
     steps:
@@ -82,7 +82,7 @@ jobs:
 
   publish:
     needs: build
-    runs-on: [hatchup-build]
+    runs-on: [hatchup-public]
     environment:
       name: pypi
       url: https://pypi.org/project/hatchup-payment-service-integration/
